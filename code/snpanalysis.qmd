@@ -17,7 +17,7 @@ seqs <- readDNAStringSet("../fasta/Full_cmv_259sequences_Aln.fasta")
 
 ```{r align data}
 ref_raw <- seqs["Europe_Germany_JX512204.1_Human_herpesvirus_5_strain_HAN16_complete_genome"]
-ref     <- DNAString(gsub("-", "", as.character(ref_raw[[1]])))
+ref <- DNAString(gsub("-", "", as.character(ref_raw[[1]])))
 
 query <- readDNAStringSet("~/Documents/GitHub/MotifAnalysisHCMV/fasta/hcmv15-hcmv1b.fasta")
 reversecompquery <- reverseComplement(query)
@@ -46,7 +46,7 @@ isolated_sites <- subseq(seqs, ungapped_start, ungapped_end)
 ```
 
 ```{r matrix site}
-df_site <- as_data_frame(as.matrix(isolated_sites))
+df_site <- data.frame(as.matrix(isolated_sites))
 snp_positions <- which(apply(df_site, 2, function(col) {
   bases <- col[col %in% c("A","C","G","T")]
   length(unique(bases)) > 1
@@ -63,7 +63,7 @@ names(snp_list) <- paste0("Pos_", site_start+snp_positions)
 ```
 
 ```{r zooming in}
-query <- DNAString(toupper(as.character('atgtcagtcaagggcgtggagatgccagaaatgacgtgggacttggacgttgg')))
+query <- DNAString(toupper(as.character('actctctttctctctcttagctgcggtgaaaaagagggaaggcgtgtgctgcta')))
 reversequery <- reverseComplement(query)
 queryalignment <- vmatchPattern(query, isolated_sites, max.mismatch=5)
 queryalignment

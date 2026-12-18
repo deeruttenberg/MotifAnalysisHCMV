@@ -141,66 +141,78 @@ mat <- as.matrix(seqs)
 
 ```{r}
 setwd("~/Documents/GitHub/MotifAnalysisHCMV")
-tbl=read.table("data/259_seqs_maffiltered.2.Q")
+tbl=read.table("admixture_data/259_seqs_maffiltered.2.Q")
 ```
 
 # Visualizing individual STAT1 Sites
 ```{r}
-prepare_motif_matrix <- function(matrix, tbl, start, end){
+prepare_motif_matrix <- function(matrix, tbl, start, end, filter){
   df_site = as.data.frame(matrix[,start:end])
   df_site$Population = tbl$V1
   df_site$Sample <- rownames(df_site)
-  df_site_filtered <- df_site %>% filter(!grepl('-', V10))
-  df_site_filtered <- df_site_filtered %>% filter(Population > 0.9 | Population < 0.1)
+  if(filter == "True"){
+      df_site_filtered <- df_site %>% filter(!grepl('-', V10))
+      df_site_filtered <- df_site_filtered %>% filter(Population > 0.9 | Population < 0.1)
+  }
+  else{
+    df_site_filtered <- df_site
+  }
   site_melt <- melt(df_site_filtered,id.vars = c("Sample", "Population"))
   site_melt$variable <- as.numeric(substr(site_melt$variable, 2, 999))
   colnames(site_melt) = c("Sample", "Population", "Site", "Nuc")
   return(site_melt)
 }
 #STAT-1 Sites
-#df_site1 = prepare_motif_matrix(mat, tbl, 198719, 198733)
-#df_site2 = prepare_motif_matrix(mat, tbl, 196841, 196854)
-#df_site3 = prepare_motif_matrix(mat, tbl, 197091, 197104)
+#df_site1 = prepare_motif_matrix(mat, tbl, 198719, 198733, filter="False")
+#df_site2 = prepare_motif_matrix(mat, tbl, 196841, 196854, filter="False")
+#df_site3 = prepare_motif_matrix(mat, tbl, 197091, 197104, filter="False")
 #E2F6
 #df_site1 = prepare_motif_matrix(mat, tbl, 196984, 196984+14)
 #df_site2 = prepare_motif_matrix(mat, tbl, 196216, 196216+14)
 #df_site3 = prepare_motif_matrix(mat, tbl, 196185, 196185+14)
 #Smaller Region
-df_site1 = prepare_motif_matrix(mat, tbl, 1369, 1421)
-df_site2 = prepare_motif_matrix(mat, tbl, 1409, 1409+30)
-df_site3 = prepare_motif_matrix(mat, tbl, 1519, 1519+30)
+df_site1 = prepare_motif_matrix(mat, tbl, 1423, 1479, filter="False")
+df_site2 = prepare_motif_matrix(mat, tbl, 1426, 1479, filter="False")
+df_site3 = prepare_motif_matrix(mat, tbl, 1369, 1421, filter="True")
 
 
 
 ggplot(df_site1, aes(x = Site, y = fct_reorder(Sample, Population), color=Population,fill = Nuc)) +
 
-  # motif bars
+
   geom_tile(height = 1, width = 1) +
-    annotate(
-    "rect",
-    xmin = 13.5,
-    xmax = 24.5,
-    ymin = 0,
-    ymax = 177,
-    fill = "darkblue",
-    alpha= 0.3
-  ) +
-    annotate(
-    "rect",
-    xmin = 33.5,
-    xmax = 47.5,
-    ymin = 0,
-    ymax = 177,
-    fill = "darkblue",
-    alpha= 0.3
-  ) +
-  scale_fill_discrete(palette = scales::pal_brewer(palette = "div")) +
-  scale_color_gradient(
+#    annotate(
+#    "rect",
+#    xmin = 13.5,
+#    xmax = 24.5,
+#    ymin = 0,
+#    ymax = 177,
+#    fill = "darkblue",
+#    alpha= 0.3
+#  ) +
+#    annotate(
+#    "rect",
+#    xmin = 33.5,
+#    xmax = 47.5,
+#    ymin = 0,
+#    ymax = 177,
+#    fill = "darkblue",
+#    alpha= 0.3
+#  ) +   # These lines add transparent rectangles if you want to highlight specific regions
+scale_fill_manual(
+  values = c(
+    "-" = "white",
+    "A" = "dark red",
+    "G" = "dark orange",
+    "C" = "blue",
+    "T" = "dark green"
+  )) + 
+scale_color_gradient(
     low = "black",
     high = "grey"
   ) +
   labs(
-    title = "Site 1",
+    title = "Minimal Anti-sense Promoter Site",
     x = "Position",
     y = "Sequence",
     fill = "Nucleotide"
@@ -216,8 +228,14 @@ ggplot(df_site2, aes(x = Site, y = fct_reorder(Sample, Population), color=Popula
 
   # motif bars
   geom_tile(height = 1, width = 1) +
-  scale_fill_discrete(palette = scales::pal_brewer(palette = "div")) +
-  scale_color_gradient(
+scale_fill_manual(
+  values = c(
+    "-" = "white",
+    "A" = "dark red",
+    "G" = "dark orange",
+    "C" = "blue",
+    "T" = "dark green"
+  )) + scale_color_gradient(
     low = "black",
     high = "grey"
   ) +
@@ -243,7 +261,7 @@ ggplot(df_site3, aes(x = Site, y = fct_reorder(Sample, Population), color=Popula
     high = "grey"
   ) +
   labs(
-    title = "Site 3",
+    title = "Enhancer-Like Sequence",
     x = "Position",
     y = "Sequence",
     fill = "Nucleotide"
